@@ -31,10 +31,13 @@ function filterChipClass(isActive: boolean): string {
 
 /** Cartera general — every customer who owes something on an open quotation. */
 export function PortfolioPage() {
-  const { from, to, setRange, apiRange, queryString } = usePortfolioRange();
-  const [customerType, setCustomerType] = useState<QuotationCustomerType | undefined>();
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const { from, to, setRange, apiRange, queryString, searchParams, setParam } = usePortfolioRange();
+  // Kept in the URL so they're still there when coming back from a customer.
+  const search = searchParams.get('q') ?? '';
+  const customerType = CUSTOMER_TYPE_FILTERS.find(
+    (filter) => filter.value && filter.value === searchParams.get('tipo'),
+  )?.value;
+  const [debouncedSearch, setDebouncedSearch] = useState(() => search.trim());
   const [isPrinting, setIsPrinting] = useState(false);
 
   useEffect(() => {
@@ -69,7 +72,7 @@ export function PortfolioPage() {
       <TextField
         label="Buscar cliente por nombre o cédula/NIT"
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(e) => setParam('q', e.target.value)}
       />
 
       <div className="flex flex-wrap gap-2">
@@ -78,7 +81,7 @@ export function PortfolioPage() {
             key={filter.label}
             type="button"
             aria-pressed={filter.value === customerType}
-            onClick={() => setCustomerType(filter.value)}
+            onClick={() => setParam('tipo', filter.value ?? '')}
             className={filterChipClass(filter.value === customerType)}
           >
             {filter.label}

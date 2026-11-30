@@ -23,6 +23,8 @@ export interface CustomerResponse {
   addressLine?: string;
   email: string;
   phone?: string;
+  /** Local-only, printed on the quotation under the address. */
+  workshop?: string | null;
   responsableIva?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -50,6 +52,8 @@ export interface CustomerInput {
   addressLine?: string;
   email: string;
   phone?: string;
+  /** Sent as '' to clear it on edit. */
+  workshop?: string;
   responsableIva?: boolean;
 }
 

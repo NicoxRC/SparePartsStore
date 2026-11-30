@@ -41,6 +41,8 @@ export interface QuotationResponse {
   customerAddressLine: string;
   customerEmail: string;
   customerPhone: string | null;
+  /** The saved customer's taller — only on the detail, for the printout. */
+  customerWorkshop?: string | null;
   notes: string | null;
   totalAmount: number;
   /** Paid so far through abonos (cartera) that weren't voided. */

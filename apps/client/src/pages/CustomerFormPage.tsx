@@ -35,7 +35,6 @@ const NEW_CUSTOMER_DEFAULTS: CustomerFormInput = {
   identificationDv: '',
   partyType: 'PERSONA_NATURAL',
   taxLevelCode: '',
-  regimen: '',
   companyName: '',
   firstName: '',
   familyName: '',
@@ -43,6 +42,7 @@ const NEW_CUSTOMER_DEFAULTS: CustomerFormInput = {
   department: '',
   city: '',
   addressLine: '',
+  workshop: '',
   email: '',
   phone: '',
   responsableIva: false,
@@ -85,7 +85,6 @@ export function CustomerFormPage() {
           identificationDv: customerQuery.data.identificationDv ?? '',
           partyType: customerQuery.data.partyType,
           taxLevelCode: customerQuery.data.taxLevelCode ?? '',
-          regimen: customerQuery.data.regimen ?? '',
           companyName: customerQuery.data.companyName ?? '',
           firstName: customerQuery.data.firstName ?? '',
           familyName: customerQuery.data.familyName ?? '',
@@ -93,6 +92,7 @@ export function CustomerFormPage() {
           department: customerQuery.data.department ?? '',
           city: customerQuery.data.city ?? '',
           addressLine: customerQuery.data.addressLine ?? '',
+          workshop: customerQuery.data.workshop ?? '',
           email: customerQuery.data.email,
           phone: customerQuery.data.phone ?? '',
           responsableIva: customerQuery.data.responsableIva ?? false,
@@ -148,7 +148,6 @@ export function CustomerFormPage() {
       partyType: values.partyType as CustomerPartyType,
       identificationDv: values.identificationDv || undefined,
       taxLevelCode: values.taxLevelCode || undefined,
-      regimen: values.regimen || undefined,
       companyName: values.companyName || undefined,
       firstName: values.firstName || undefined,
       familyName: values.familyName || undefined,
@@ -306,12 +305,6 @@ export function CustomerFormPage() {
             </>
           )}
 
-          <TextField
-            label="Régimen (opcional)"
-            error={errors.regimen?.message}
-            {...register('regimen')}
-          />
-
           <SelectField
             label="Departamento"
             error={errors.department?.message}
@@ -343,6 +336,14 @@ export function CustomerFormPage() {
               label="Dirección"
               error={errors.addressLine?.message}
               {...register('addressLine')}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <TextField
+              label="Taller (opcional)"
+              placeholder="TALLER DE PEPITO PEREZ"
+              error={errors.workshop?.message}
+              {...upperCaseField(register('workshop'))}
             />
           </div>
           <TextField
