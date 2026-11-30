@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
 } from 'class-validator';
 
 export class UpdateCustomerDto {
@@ -95,6 +96,18 @@ export class UpdateCustomerDto {
   @IsOptional()
   @IsString()
   addressLine?: string;
+
+  @ApiPropertyOptional({
+    example: 'TALLER DE PEPITO PEREZ',
+    description: 'Taller — local-only, printed on the quotation.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.toUpperCase() : value,
+  )
+  @IsString()
+  @MaxLength(255)
+  workshop?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

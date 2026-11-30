@@ -54,6 +54,11 @@ export class Customer extends BaseEntity {
   @Column({ type: 'varchar', length: 50, nullable: true })
   phone: string | null;
 
+  // Local-only (never sent to Dataico): the mechanic's shop the customer
+  // works for, printed on the quotation under the address.
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  workshop: string | null;
+
   @Column({ type: 'boolean', default: false })
   responsableIva: boolean;
 

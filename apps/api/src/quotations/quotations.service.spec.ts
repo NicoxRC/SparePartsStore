@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { CashRegisterService } from '../cash-register/cash-register.service';
+import { Customer } from '../customers/entities/customer.entity';
 import { InventoryService } from '../inventory/inventory.service';
 import { InvoicesService } from '../invoicing/invoices/invoices.service';
 import { Product } from '../products/entities/product.entity';
@@ -74,6 +75,7 @@ describe('QuotationsService', () => {
     findOneOrFail: jest.Mock;
     softDelete: jest.Mock;
   };
+  let customersRepository: { findOne: jest.Mock };
   let productsService: { findOne: jest.Mock };
   let inventoryService: { createMovement: jest.Mock };
   let cashRegisterService: { assertOpenToday: jest.Mock };
@@ -250,11 +252,13 @@ describe('QuotationsService', () => {
       softDelete: jest.fn().mockResolvedValue(undefined),
     };
 
+    customersRepository = { findOne: jest.fn().mockResolvedValue(null) };
     service = new QuotationsService(
       quotationsRepository as unknown as Repository<Quotation>,
       quotationItemsRepository as unknown as Repository<QuotationItem>,
       paymentsRepository as unknown as Repository<QuotationPayment>,
       notesRepository as unknown as Repository<QuotationNote>,
+      customersRepository as unknown as Repository<Customer>,
       productsService as unknown as ProductsService,
       inventoryService as unknown as InventoryService,
       cashRegisterService as unknown as CashRegisterService,
@@ -353,6 +357,23 @@ describe('QuotationsService', () => {
       expect(quotation.paidAmount).toBe(0);
       expect(quotation.payments).toEqual([]);
       expect(quotation.quotationNotes).toEqual([]);
+      expect(quotation.customerWorkshop).toBeNull();
+    });
+
+    it('reads the taller live from the saved customer with that identification', async () => {
+      customersRepository.findOne.mockResolvedValueOnce({
+        id: 'cust-1',
+        workshop: 'TALLER DE PEPITO PEREZ',
+      });
+
+      const quotation = await service.findOne('q-1');
+
+      expect(customersRepository.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { identification: quotation.customerIdentification },
+        }),
+      );
+      expect(quotation.customerWorkshop).toBe('TALLER DE PEPITO PEREZ');
     });
 
     it('returns the notes history newest first, with who wrote each one', async () => {

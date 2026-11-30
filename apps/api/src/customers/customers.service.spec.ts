@@ -61,6 +61,7 @@ describe('CustomersService', () => {
     addressLine: null,
     email: 'billing@acme.com',
     phone: null,
+    workshop: null,
     responsableIva: false,
     createdBy: null,
     updatedBy: null,
@@ -267,6 +268,28 @@ describe('CustomersService', () => {
       expect(result.email).toBe(existingCustomer.email);
       // The identification number was untouched, so no duplicate lookup runs.
       expect(repository.findOne).toHaveBeenCalledTimes(1);
+    });
+
+    it('sets the taller and clears it back to null when sent empty', async () => {
+      repository.findOne.mockResolvedValue({ ...existingCustomer });
+
+      const withWorkshop = await service.update(
+        'cust-1',
+        { workshop: 'TALLER DE PEPITO PEREZ' },
+        'user-2',
+      );
+      expect(withWorkshop.workshop).toBe('TALLER DE PEPITO PEREZ');
+
+      repository.findOne.mockResolvedValue({
+        ...existingCustomer,
+        workshop: 'TALLER DE PEPITO PEREZ',
+      });
+      const cleared = await service.update(
+        'cust-1',
+        { workshop: '' },
+        'user-2',
+      );
+      expect(cleared.workshop).toBeNull();
     });
 
     it('rejects with ConflictException when changing identification collides with another customer', async () => {

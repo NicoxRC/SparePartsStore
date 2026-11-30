@@ -65,6 +65,14 @@ export class QuotationResponseDto {
   @ApiProperty({ nullable: true }) customerPhone: string | null;
   @ApiProperty({
     nullable: true,
+    type: String,
+    required: false,
+    description:
+      "The saved customer's taller, read live from `customers` — only on the detail (it's printed under the address).",
+  })
+  customerWorkshop?: string | null;
+  @ApiProperty({
+    nullable: true,
     description: 'The observation typed when the quotation was made.',
   })
   notes: string | null;

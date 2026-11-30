@@ -17,6 +17,7 @@ export class CustomerResponseDto {
   addressLine: string | null;
   email: string;
   phone: string | null;
+  workshop: string | null;
   responsableIva: boolean;
   createdAt: string;
   updatedAt: string;
@@ -39,6 +40,7 @@ export class CustomerResponseDto {
     dto.addressLine = customer.addressLine;
     dto.email = customer.email;
     dto.phone = customer.phone;
+    dto.workshop = customer.workshop;
     dto.responsableIva = customer.responsableIva;
     dto.createdAt = customer.createdAt.toISOString();
     dto.updatedAt = customer.updatedAt.toISOString();
