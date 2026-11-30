@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CashRegisterModule } from '../cash-register/cash-register.module';
+import { Customer } from '../customers/entities/customer.entity';
 import { InventoryModule } from '../inventory/inventory.module';
 import { InvoicesModule } from '../invoicing/invoices/invoices.module';
 import { ProductsModule } from '../products/products.module';
@@ -18,6 +19,7 @@ import { QuotationsService } from './quotations.service';
       QuotationItem,
       QuotationPayment,
       QuotationNote,
+      Customer,
     ]),
     ProductsModule,
     InventoryModule,

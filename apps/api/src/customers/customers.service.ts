@@ -63,6 +63,7 @@ export class CustomersService {
       addressLine: dto.addressLine ?? null,
       email: dto.email,
       phone: dto.phone ?? null,
+      workshop: dto.workshop || null,
       responsableIva: dto.responsableIva ?? false,
       createdBy: { id: createdById } as Customer['createdBy'],
       updatedBy: { id: createdById } as Customer['updatedBy'],
@@ -185,6 +186,7 @@ export class CustomersService {
     if (dto.addressLine !== undefined) customer.addressLine = dto.addressLine;
     if (dto.email !== undefined) customer.email = dto.email;
     if (dto.phone !== undefined) customer.phone = dto.phone;
+    if (dto.workshop !== undefined) customer.workshop = dto.workshop || null;
     if (dto.responsableIva !== undefined) {
       customer.responsableIva = dto.responsableIva;
     }

@@ -23,7 +23,7 @@ import type { PortfolioQuotation, QuotationPayment } from '../services/portfolio
 /** Cartera individual — one customer's open quotations, abono by abono. */
 export function CustomerPortfolioPage() {
   const { identification } = useParams<{ identification: string }>();
-  const { from, to, setRange, apiRange, queryString } = usePortfolioRange();
+  const { from, to, setRange, apiRange, searchParams, setParam } = usePortfolioRange();
   const { user } = useAuth();
   const { has } = usePermissions();
   const portfolioQuery = useCustomerPortfolio(identification, apiRange);
@@ -33,7 +33,13 @@ export function CustomerPortfolioPage() {
   const [voidingPayment, setVoidingPayment] = useState<QuotationPayment | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [isPrinting, setIsPrinting] = useState(false);
-  const [numberSearch, setNumberSearch] = useState('');
+  // In the URL (like the range) so it's still there when coming back from a
+  // quotation. Left out of the link back to the general view: it only means
+  // something for this customer.
+  const numberSearch = searchParams.get('cot') ?? '';
+  const backParams = new URLSearchParams(searchParams);
+  backParams.delete('cot');
+  const backQuery = backParams.toString() ? `?${backParams.toString()}` : '';
   const shownQuotations =
     portfolio?.quotations.filter((quotation) =>
       matchesQuotationNumber(quotation.number, numberSearch),
@@ -42,7 +48,7 @@ export function CustomerPortfolioPage() {
   return (
     <div className="flex flex-col gap-4">
       <Link
-        to={`/cartera${queryString}`}
+        to={`/cartera${backQuery}`}
         className="self-start text-sm font-medium text-steel underline underline-offset-4 hover:text-ink"
       >
         ← Cartera general
@@ -94,7 +100,7 @@ export function CustomerPortfolioPage() {
               placeholder="Ej: 12 o COT-0012"
               inputMode="numeric"
               value={numberSearch}
-              onChange={(e) => setNumberSearch(e.target.value)}
+              onChange={(e) => setParam('cot', e.target.value)}
             />
           )}
 

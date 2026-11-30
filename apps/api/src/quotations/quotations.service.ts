@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { CashRegisterService } from '../cash-register/cash-register.service';
 import { PaginatedResponseDto } from '../common/dto/paginated-response.dto';
+import { Customer } from '../customers/entities/customer.entity';
 import { withNumberingLock } from '../common/utils/numbering-lock.util';
 import { andWhereEveryWord } from '../common/utils/search.util';
 import { assertLineKind } from '../common/utils/custom-line.util';
@@ -72,6 +73,8 @@ export class QuotationsService {
     private readonly paymentsRepository: Repository<QuotationPayment>,
     @InjectRepository(QuotationNote)
     private readonly notesRepository: Repository<QuotationNote>,
+    @InjectRepository(Customer)
+    private readonly customersRepository: Repository<Customer>,
     private readonly productsService: ProductsService,
     private readonly inventoryService: InventoryService,
     private readonly cashRegisterService: CashRegisterService,
@@ -262,15 +265,25 @@ export class QuotationsService {
 
   async findOne(id: string): Promise<QuotationResponseDto> {
     const quotation = await this.loadWithItems(id);
-    const [paymentsByQuotation, notesByQuotation] = await Promise.all([
-      loadPaymentsByQuotation(this.paymentsRepository, [quotation.id]),
-      loadNotesByQuotation(this.notesRepository, [quotation.id]),
-    ]);
+    const [paymentsByQuotation, notesByQuotation, customer] = await Promise.all(
+      [
+        loadPaymentsByQuotation(this.paymentsRepository, [quotation.id]),
+        loadNotesByQuotation(this.notesRepository, [quotation.id]),
+        // The taller is read live from the saved customer (not snapshotted on
+        // the quotation), so filling it in later also shows on quotations
+        // already open. Only the detail needs it — it's for the printout.
+        this.customersRepository.findOne({
+          where: { identification: quotation.customerIdentification },
+          select: { id: true, workshop: true },
+        }),
+      ],
+    );
     const payments = paymentsByQuotation.get(quotation.id) ?? [];
     const paidAmount = payments
       .filter((payment) => !payment.voidedAt)
       .reduce((sum, payment) => sum + payment.amount, 0);
     const dto = QuotationResponseDto.fromEntity(quotation, true, paidAmount);
+    dto.customerWorkshop = customer?.workshop ?? null;
     // The cashier sees what was already paid before charging the customer.
     dto.payments = payments.map((payment) =>
       QuotationPaymentResponseDto.fromEntity(payment),

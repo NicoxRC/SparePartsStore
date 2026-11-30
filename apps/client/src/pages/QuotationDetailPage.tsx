@@ -1,6 +1,6 @@
 import { BrandTag } from '../components/BrandTag';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Alert } from '../components/Alert';
 import { QuotationDayCounters } from '../components/QuotationDayCounters';
 import { QuotationNotesSection } from '../components/QuotationNotes';
@@ -167,6 +167,11 @@ export function QuotationDetailPage() {
 
 function QuotationDetailView({ quotation }: { quotation: QuotationResponse }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Set by "Ver cotización" in a customer's cartera: the way back there with
+  // its dates and search intact, instead of starting over from Cartera.
+  const backTo = (location.state as { backTo?: unknown } | null)?.backTo;
+  const portfolioBackTo = typeof backTo === 'string' && backTo.startsWith('/cartera') ? backTo : null;
   const { has } = usePermissions();
   const { user } = useAuth();
   const canUpdate = has('quotations.update');
@@ -264,7 +269,7 @@ function QuotationDetailView({ quotation }: { quotation: QuotationResponse }) {
   const handleMerged = (merged: QuotationResponse) => {
     setIsMergeDialogOpen(false);
     if (merged.id !== quotation.id) {
-      navigate(`/cotizaciones/${merged.id}`);
+      navigate(`/cotizaciones/${merged.id}`, { state: location.state });
       return;
     }
     setItems(editableItemsFrom(merged.items ?? []));
@@ -442,6 +447,14 @@ function QuotationDetailView({ quotation }: { quotation: QuotationResponse }) {
       className="mx-auto flex w-full max-w-4xl flex-col gap-4"
       onKeyDown={handleEnterAsTab}
     >
+      {portfolioBackTo && (
+        <Link
+          to={portfolioBackTo}
+          className="self-start text-sm font-medium text-steel underline underline-offset-4 hover:text-ink"
+        >
+          ← Volver a la cartera
+        </Link>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">

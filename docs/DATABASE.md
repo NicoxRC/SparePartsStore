@@ -300,12 +300,13 @@ Added as a small enhancement connecting Phases 10 and 12 (not a numbered roadmap
 | `company_name` | VARCHAR(255), nullable | |
 | `first_name`, `family_name` | VARCHAR(150), nullable | |
 | `tax_level_code` | VARCHAR(20), nullable | |
-| `regimen` | VARCHAR(50), nullable | |
+| `regimen` | VARCHAR(50), nullable | No longer editable from the customer form (the store never used it); existing values are kept and still pass through to the Dataico `customer.regimen` field, which the confirmed examples send as `""`. |
 | `country_code` | VARCHAR(2), nullable | DB default `CO` |
 | `department`, `city` | VARCHAR(10), nullable | DANE codes as free text, matching how the existing invoice form already handles this — no lookup catalog. |
 | `address_line` | VARCHAR(255), nullable | |
 | `email` | VARCHAR(255) | `NOT NULL`, validated `@IsEmail()` |
 | `phone` | VARCHAR(50), nullable | |
+| `workshop` | VARCHAR(255), nullable | "Taller" — the mechanic's shop the customer works for, free text, uppercased at the DTO layer. **Local-only**, never sent to Dataico. Printed on the quotation slip under the address; read live from here by the quotation detail (not snapshotted on `quotations`), so filling it in later also shows on quotations already open. |
 | `responsable_iva` | BOOLEAN | default `false` |
 | `created_by_id`, `updated_by_id` | UUID, nullable, FK → `users.id`, `SET NULL` | |
 | `created_at`, `updated_at`, `deleted_at` | TIMESTAMPTZ | standard, see Conventions |
@@ -593,6 +594,7 @@ Added Phase 16 — a **draft** built from a supplier's electronic-invoice XML. N
 | 43 | `AddQuotationMerge` | Adds nullable `quotations.merged_at` and `quotations.merged_into_id` (self-FK, `SET NULL`) — the "Unir cotizaciones" outcome — and grants `quotations.merge` to every user who already had `quotations.update`. `down()` drops both and removes the permission. Hand-written. |
 | 44 | `CreateQuotationPayments` | Cartera: `quotation_payments` (abonos) with `CHECK (amount > 0)`, FK to `quotations` (`RESTRICT`) and `users` (`SET NULL`), index on `quotation_id`. No permission backfill — `portfolio.*` is granted deliberately, like `purchase_imports.*`. Hand-written; checked with run → revert → run against a local DB. |
 | 45 | `CreateQuotationNotes` | `quotation_notes` (notes history per quotation), FK to `quotations` (`RESTRICT`) and `users` (`SET NULL`), index on `quotation_id`. Hand-written; checked with run → revert → run against a local DB. |
+| 46 | `AddWorkshopToCustomers` | Adds `customers.workshop VARCHAR(255)`, nullable (see `customers` above). Hand-written minimal `ALTER TABLE`. |
 
 Seed scripts (`database/seeds/`, not migrations — run manually via `npm run seed:*`): `seed-legacy-customers.ts` (idempotent import of the old system's customer Excel into `legacy_customers`, see above), `seed-admin.ts` (idempotent — skips if the email already exists; reads `SEED_ADMIN_*` env vars) and `seed-product-lookups.ts` (idempotent bulk-seed of the legacy SICAF department/group/brand catalog — 15 departments, 24 groups, ~260 brands — skips rows whose `code` already exists).
 
