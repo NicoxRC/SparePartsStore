@@ -235,6 +235,24 @@ describe('CustomersService', () => {
         { search1: '%cantuca%' },
       );
     });
+
+    it('also matches the search against the taller', async () => {
+      const qb = {
+        andWhere: jest.fn().mockReturnThis(),
+        orderBy: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        take: jest.fn().mockReturnThis(),
+        getManyAndCount: jest.fn().mockResolvedValue([[], 0]),
+      };
+      repository.createQueryBuilder.mockReturnValue(qb);
+
+      await service.findAll({ page: 1, limit: 20, search: 'pepito' });
+
+      expect(qb.andWhere).toHaveBeenCalledWith(
+        expect.stringContaining('customer.workshop'),
+        { search0: '%pepito%' },
+      );
+    });
   });
 
   describe('findOne', () => {

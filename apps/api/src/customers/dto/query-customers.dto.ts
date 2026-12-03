@@ -20,7 +20,7 @@ export class QueryCustomersDto {
 
   @ApiPropertyOptional({
     description:
-      'Matches against identification, companyName, firstName, familyName.',
+      'Matches against identification, companyName, firstName, familyName, workshop (taller).',
   })
   @IsOptional()
   @IsString()

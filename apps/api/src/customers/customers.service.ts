@@ -106,7 +106,8 @@ export class CustomersService {
     const { page, limit, search } = query;
     const qb = this.customersRepository.createQueryBuilder('customer');
 
-    // Word by word, so "javi cant" finds JAVIER JOSÉ / CANTUCA.
+    // Word by word, so "javi cant" finds JAVIER JOSÉ / CANTUCA. The taller
+    // is searchable too, so a customer can be found by their workshop's name.
     andWhereEveryWord(
       qb,
       [
@@ -114,6 +115,7 @@ export class CustomersService {
         'customer.companyName',
         'customer.firstName',
         'customer.familyName',
+        'customer.workshop',
       ],
       search,
     );
