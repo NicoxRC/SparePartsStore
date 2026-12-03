@@ -137,7 +137,10 @@ export interface InvoiceQuotationCustomerInput {
 
 export interface InvoiceQuotationInput {
   paymentDate?: string;
+  /** CASH, BANK_TRANSFER, CARD or MIXED (pago mixto — needs cashAmount). */
   paymentMeans: string;
+  /** Only with MIXED: the part paid in cash; the rest is transfer. */
+  cashAmount?: number;
   paymentMeansType: string;
   useSameCustomer: boolean;
   customer?: InvoiceQuotationCustomerInput;

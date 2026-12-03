@@ -38,6 +38,7 @@ import {
 } from '../lib/dane';
 import { getApiErrorMessage } from '../lib/errors';
 import { money } from '../lib/portfolio';
+import { MixedPaymentField } from '../components/MixedPaymentField';
 import { handleEnterAsTab, keepFocusOnEnter } from '../lib/formNavigation';
 import {
   computeGrossSubtotal,
@@ -202,6 +203,7 @@ function QuotationDetailView({ quotation }: { quotation: QuotationResponse }) {
   const [isInvoicePanelOpen, setIsInvoicePanelOpen] = useState(false);
   const [paymentMeans, setPaymentMeans] = useState('CASH');
   const [paymentMeansType, setPaymentMeansType] = useState('DEBITO');
+  const [cashAmount, setCashAmount] = useState(0);
   const [paymentDate, setPaymentDate] = useState(() =>
     new Date().toISOString().slice(0, 10),
   );
@@ -430,6 +432,7 @@ function QuotationDetailView({ quotation }: { quotation: QuotationResponse }) {
       input: {
         paymentDate: paymentMeansType === 'CREDITO' ? paymentDate : undefined,
         paymentMeans,
+        cashAmount: paymentMeans === 'MIXED' ? cashAmount : undefined,
         paymentMeansType,
         useSameCustomer,
         customer: useSameCustomer ? undefined : overrideCustomer,
@@ -919,7 +922,15 @@ function QuotationDetailView({ quotation }: { quotation: QuotationResponse }) {
                   <option value="CASH">Efectivo</option>
                   <option value="BANK_TRANSFER">Transferencia</option>
                   <option value="CARD">Tarjeta</option>
+                  <option value="MIXED">Mixto (efectivo + transferencia)</option>
                 </SelectField>
+                {paymentMeans === 'MIXED' && (
+                  <MixedPaymentField
+                    total={quotation.totalAmount}
+                    cashAmount={cashAmount}
+                    onChange={setCashAmount}
+                  />
+                )}
                 {paymentMeans === 'CARD' && (
                   <SelectField
                     label="Forma de pago"

@@ -39,6 +39,9 @@ export const invoiceFormObjectSchema = z.object({
   // enforced below with .superRefine, since it's otherwise optional.
   paymentDate: z.string().optional().or(z.literal('')),
   paymentMeans: z.string().min(1, 'El medio de pago es obligatorio.'),
+  // Pago mixto (paymentMeans MIXED) only: the part paid in cash; the rest
+  // of the total is the transfer. Checked against the total on the server.
+  cashAmount: z.coerce.number().optional(),
   paymentMeansType: z.string().min(1, 'El tipo de pago es obligatorio.'),
 
   customerIdentificationType: z.string().min(1, 'Obligatorio.'),
@@ -72,6 +75,13 @@ export const invoiceFormObjectSchema = z.object({
 });
 
 export const invoiceFormSchema = invoiceFormObjectSchema.superRefine((values, ctx) => {
+  if (values.paymentMeans === 'MIXED' && !(Number(values.cashAmount) > 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['cashAmount'],
+      message: 'Indica cuánto se pagó en efectivo.',
+    });
+  }
   if (values.paymentMeansType === 'CREDITO' && !values.paymentDate) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
