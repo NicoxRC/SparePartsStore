@@ -154,7 +154,7 @@ export function CustomerPicker({
       <div className="relative">
         <TextField
           label="Buscar cliente guardado"
-          placeholder="Identificación, razón social o nombre"
+          placeholder="Identificación, razón social, nombre o taller"
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
         />
@@ -174,6 +174,9 @@ export function CustomerPicker({
                   <span className="text-xs text-fog">
                     {customer.identificationType} {customer.identification} · {customer.email}
                   </span>
+                  {customer.workshop && (
+                    <span className="text-xs text-steel">Taller: {customer.workshop}</span>
+                  )}
                 </button>
               ))
             )}

@@ -36,6 +36,9 @@ export function CustomerCard({ customer, canDelete, onDelete, isDeleting }: Cust
             {customerLabel(customer)}
           </p>
           <p className="truncate text-sm text-steel">{customer.email}</p>
+          {customer.workshop && (
+            <p className="truncate text-sm text-steel">Taller: {customer.workshop}</p>
+          )}
         </div>
         <span className="shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-xs uppercase tracking-wide text-steel">
           {customer.partyType === 'PERSONA_JURIDICA' ? 'Jurídica' : 'Natural'}

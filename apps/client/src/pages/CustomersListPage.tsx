@@ -65,7 +65,7 @@ export function CustomersListPage() {
 
       <TextField
         label="Buscar"
-        placeholder="Identificación, razón social o nombre"
+        placeholder="Identificación, razón social, nombre o taller"
         value={search}
         onChange={(e) => handleSearchChange(e.target.value)}
       />
