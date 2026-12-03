@@ -147,6 +147,21 @@ export class Invoice {
   })
   totalAmount: number;
 
+  // Pago mixto: the part of total_amount paid in cash; the rest
+  // (total_amount - cash_amount) was a bank transfer. NULL when the invoice
+  // was paid all one way — then request_payload.invoice.payment_means says
+  // how. Local only: Dataico takes a single payment_means (see
+  // mixed-payment.util.ts).
+  @Column({
+    name: 'cash_amount',
+    type: 'numeric',
+    precision: 12,
+    scale: 2,
+    nullable: true,
+    transformer: decimalTransformer,
+  })
+  cashAmount: number | null;
+
   @Column({ name: 'request_payload', type: 'jsonb' })
   requestPayload: unknown;
 

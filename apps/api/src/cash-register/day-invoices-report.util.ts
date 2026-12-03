@@ -10,10 +10,16 @@ import {
 const CASH = 'CASH';
 const CARD = 'CARD';
 const BANK_TRANSFER = 'BANK_TRANSFER';
+const MIXED = 'MIXED';
 
 type InvoiceForReport = Pick<
   Invoice,
-  'number' | 'prefix' | 'dataicoNumber' | 'totalAmount' | 'requestPayload'
+  | 'number'
+  | 'prefix'
+  | 'dataicoNumber'
+  | 'totalAmount'
+  | 'cashAmount'
+  | 'requestPayload'
 >;
 
 function paymentMeansOf(invoice: InvoiceForReport): string | null {
@@ -31,7 +37,9 @@ const empty = (): DayPaymentTotalDto => ({ count: 0, amount: 0 });
  * The day's invoices and how they add up, computed the same way the closing
  * report is: `total` is the sum of the invoices' stored totals, and the
  * payment split reads `payment_means` out of each stored request (anything
- * outside cash/card/transfer is listed but left out of the split). The
+ * outside cash/card/transfer is listed but left out of the split). A mixed
+ * payment (`cashAmount` set) adds its cash part to cash and the rest to
+ * transfer, and counts in both. The
  * taxable / IVA / exempt figures come from the lines actually sent, so
  * they satisfy `taxable + tax + exempt = total`.
  */
@@ -48,7 +56,14 @@ export function buildDayInvoicesReport(
   let total = 0;
 
   const rows: DayInvoiceRowDto[] = invoices.map((invoice) => {
-    const paymentMeans = paymentMeansOf(invoice);
+    const cashAmount = invoice.cashAmount ?? null;
+    const paymentMeans = cashAmount !== null ? MIXED : paymentMeansOf(invoice);
+    if (cashAmount !== null) {
+      cash.count += 1;
+      cash.amount += cashAmount;
+      transfer.count += 1;
+      transfer.amount += invoice.totalAmount - cashAmount;
+    }
     const bucket =
       paymentMeans === CASH
         ? cash
@@ -76,6 +91,7 @@ export function buildDayInvoicesReport(
       number: invoice.dataicoNumber ?? `${invoice.prefix}${invoice.number}`,
       total: invoice.totalAmount,
       paymentMeans,
+      cashAmount,
     };
   });
 

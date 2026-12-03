@@ -4,13 +4,21 @@ export class DayInvoiceRowDto {
   @ApiProperty({ example: 'FEE1789500028' }) number: string;
   @ApiProperty() total: number;
   @ApiProperty({
-    enum: ['CASH', 'CARD', 'BANK_TRANSFER'],
+    enum: ['CASH', 'CARD', 'BANK_TRANSFER', 'MIXED'],
     nullable: true,
     type: String,
     description:
-      'null when the invoice was paid with something outside these three.',
+      'null when the invoice was paid with something outside these. MIXED = pago mixto, see cashAmount.',
   })
   paymentMeans: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    description:
+      'Pago mixto only: the part paid in cash (the rest was transfer). null otherwise.',
+  })
+  cashAmount: number | null;
 }
 
 export class DayPaymentTotalDto {

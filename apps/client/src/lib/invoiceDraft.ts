@@ -24,6 +24,7 @@ export function createEmptyInvoiceDraft(): InvoiceDraft {
       // field itself is only shown/required then.
       paymentDate: new Date().toISOString().slice(0, 10),
       paymentMeans: 'CASH',
+      cashAmount: 0,
       paymentMeansType: 'DEBITO',
       customerIdentificationType: 'NIT',
       customerIdentification: '',

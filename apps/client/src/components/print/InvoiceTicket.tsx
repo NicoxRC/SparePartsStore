@@ -97,6 +97,12 @@ export function InvoiceTicket({ ticket }: { ticket: InvoiceTicketData }) {
         <Row label="Fecha de Validación" value={ticket.validatedAt ?? 'Sin validar'} />
         <Row label="Forma de Pago" value={ticket.paymentForm} />
         <Row label="Medio de Pago" value={ticket.paymentMeans} />
+        {typeof ticket.cashAmount === 'number' && (
+          <>
+            <Row label="Efectivo" value={ticketMoney(ticket.cashAmount)} />
+            <Row label="Transferencia" value={ticketMoney(ticket.total - ticket.cashAmount)} />
+          </>
+        )}
         <Row label="Moneda" value={ticket.currency} />
       </div>
 

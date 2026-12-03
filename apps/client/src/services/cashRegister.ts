@@ -153,8 +153,10 @@ export async function getCashRegisterHistory(
 export interface DayInvoiceRow {
   number: string;
   total: number;
-  /** null when the invoice was paid with something other than cash/card/transfer. */
-  paymentMeans: 'CASH' | 'CARD' | 'BANK_TRANSFER' | null;
+  /** null when the invoice was paid with something other than these. MIXED = pago mixto. */
+  paymentMeans: 'CASH' | 'CARD' | 'BANK_TRANSFER' | 'MIXED' | null;
+  /** Pago mixto only: the part paid in cash (the rest was transfer). */
+  cashAmount: number | null;
 }
 
 export interface DayPaymentTotal {

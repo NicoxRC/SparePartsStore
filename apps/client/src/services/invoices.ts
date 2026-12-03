@@ -49,7 +49,10 @@ export interface CreateInvoiceItemInput {
 
 export interface CreateInvoiceInput {
   paymentDate?: string;
+  /** CASH, BANK_TRANSFER, CARD or MIXED (pago mixto — needs cashAmount). */
   paymentMeans: string;
+  /** Only with MIXED: the part paid in cash; the rest is transfer. */
+  cashAmount?: number;
   paymentMeansType: string;
   customerIdentificationType: string;
   customerIdentification: string;
@@ -129,6 +132,8 @@ export interface InvoiceTicket {
   validatedAt: string | null;
   paymentForm: string;
   paymentMeans: string;
+  /** Pago mixto only: the part paid in cash; the rest of total was transfer. */
+  cashAmount: number | null;
   currency: string;
   customer: {
     name: string;

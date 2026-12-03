@@ -6,7 +6,9 @@ import {
   IsDateString,
   IsEmail,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
+  IsPositive,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -87,10 +89,24 @@ export class InvoiceQuotationDto {
   @IsDateString()
   paymentDate?: string;
 
-  @ApiProperty({ example: 'CASH' })
+  @ApiProperty({
+    example: 'CASH',
+    description:
+      'CASH, BANK_TRANSFER, CARD or MIXED (pago mixto, needs cashAmount).',
+  })
   @IsString()
   @IsNotEmpty()
   paymentMeans: string;
+
+  @ApiPropertyOptional({
+    example: 50000,
+    description:
+      'Only with paymentMeans MIXED: the part paid in cash. Must be less than the total; the rest is the transfer.',
+  })
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  cashAmount?: number;
 
   @ApiProperty({ example: 'DEBITO' })
   @IsString()

@@ -64,7 +64,17 @@ export function DayInvoicesTicket({
           <span>{invoice.number}</span>
           <span className="text-right">{ticketInt(invoice.total)}</span>
           <span className="text-right">
-            {invoice.paymentMeans ? `${MEANS_LABEL[invoice.paymentMeans]} ${ticketMoney(invoice.total)}` : '—'}
+            {invoice.paymentMeans === 'MIXED' && typeof invoice.cashAmount === 'number' ? (
+              <>
+                Ef {ticketMoney(invoice.cashAmount)}
+                <br />
+                Tr {ticketMoney(invoice.total - invoice.cashAmount)}
+              </>
+            ) : invoice.paymentMeans ? (
+              `${MEANS_LABEL[invoice.paymentMeans]} ${ticketMoney(invoice.total)}`
+            ) : (
+              '—'
+            )}
           </span>
         </div>
       ))}

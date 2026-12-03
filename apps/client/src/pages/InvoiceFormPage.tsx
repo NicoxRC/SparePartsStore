@@ -2,6 +2,7 @@ import { BrandTag } from '../components/BrandTag';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Controller,
   useFieldArray,
   useForm,
   useWatch,
@@ -22,6 +23,7 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { SelectField } from '../components/SelectField';
 import { Spinner } from '../components/Spinner';
 import { TextField } from '../components/TextField';
+import { MixedPaymentField } from '../components/MixedPaymentField';
 import { Toast } from '../components/Toast';
 import { IconCamera } from '../components/icons';
 import { ProductImageViewer } from '../components/ProductImageViewer';
@@ -645,6 +647,7 @@ export function InvoiceDraftForm({ draft, mode = 'sale', onInvoiced }: InvoiceDr
     const invoices = await createMutation.mutateAsync({
       paymentDate: values.paymentMeansType === 'CREDITO' ? values.paymentDate : undefined,
       paymentMeans: values.paymentMeans,
+      cashAmount: values.paymentMeans === 'MIXED' ? values.cashAmount : undefined,
       paymentMeansType: values.paymentMeansType,
       customerIdentificationType: values.customerIdentificationType,
       customerIdentification: values.customerIdentification,
@@ -1015,7 +1018,23 @@ export function InvoiceDraftForm({ draft, mode = 'sale', onInvoiced }: InvoiceDr
                   <option value="CASH">Efectivo</option>
                   <option value="BANK_TRANSFER">Transferencia</option>
                   <option value="CARD">Tarjeta</option>
+                  <option value="MIXED">Mixto (efectivo + transferencia)</option>
                 </SelectField>
+                {paymentMeans === 'MIXED' && (
+                  <Controller
+                    control={control}
+                    name="cashAmount"
+                    render={({ field }) => (
+                      <MixedPaymentField
+                        total={summary.total}
+                        cashAmount={Number(field.value) || 0}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        error={errors.cashAmount?.message}
+                      />
+                    )}
+                  />
+                )}
                 {paymentMeans === 'CARD' && (
                   <SelectField
                     label="Forma de pago"

@@ -102,7 +102,10 @@ export function buildInvoiceTicket(
         ? 'Crédito'
         : 'Contado',
     paymentMeans:
-      PAYMENT_MEANS_LABEL[paymentMeansCode] ?? (paymentMeansCode || '—'),
+      invoice.cashAmount !== null && invoice.cashAmount !== undefined
+        ? 'Mixto (efectivo + transferencia)'
+        : (PAYMENT_MEANS_LABEL[paymentMeansCode] ?? (paymentMeansCode || '—')),
+    cashAmount: invoice.cashAmount ?? null,
     currency: CURRENCY,
     customer: {
       name: customerName(invoice, sentCustomer),

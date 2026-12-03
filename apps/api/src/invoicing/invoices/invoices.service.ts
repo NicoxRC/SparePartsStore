@@ -42,6 +42,7 @@ import { InvoiceResponseDto } from './dto/invoice-response.dto';
 import { QueryInvoicesDto } from './dto/query-invoices.dto';
 import { ResendInvoiceDto } from './dto/resend-invoice.dto';
 import { Invoice } from './entities/invoice.entity';
+import { MIXED_PAYMENT, resolveMixedShare } from './mixed-payment.util';
 
 /** Dataico's confirmed "Envío Factura" success response, minus `xml` (see Invoice entity). */
 interface DataicoInvoiceResponse {
@@ -134,13 +135,27 @@ export class InvoicesService {
     cashRegisterNumber: number,
     options: { skipInventoryEffects?: boolean } = {},
   ): Promise<InvoiceResponseDto[]> {
+    const isMixed = dto.paymentMeans === MIXED_PAYMENT;
+    if (!isMixed && dto.cashAmount !== undefined) {
+      throw new BadRequestException(
+        'El monto en efectivo solo aplica al pago mixto.',
+      );
+    }
+
     if (!isFinalConsumer(dto.customerIdentification)) {
+      if (isMixed) {
+        this.assertMixedPayment(
+          dto,
+          await this.resolveItems(dto, options.skipInventoryEffects),
+        );
+      }
       return [
         await this.createOneLocked(
           dto,
           createdById,
           cashRegisterNumber,
           options,
+          dto.cashAmount,
         ),
       ];
     }
@@ -148,21 +163,30 @@ export class InvoicesService {
     // Resolving the whole sale first also checks stock for all of it before
     // the first invoice goes out, not group by group.
     const resolved = await this.resolveItems(dto, options.skipInventoryEffects);
+    if (isMixed) this.assertMixedPayment(dto, resolved);
     const groups = splitFinalConsumerItems(
       dto.items.map((item, index) => ({ item, total: resolved[index].total })),
     );
 
+    // A mixed sale's cash goes to the first invoices until it runs out;
+    // the rest of the sale is transfer.
+    let cashLeft = dto.cashAmount;
     const invoices: InvoiceResponseDto[] = [];
     for (const items of groups) {
       try {
-        invoices.push(
-          await this.createOneLocked(
-            { ...dto, items },
-            createdById,
-            cashRegisterNumber,
-            options,
-          ),
+        const invoice = await this.createOneLocked(
+          { ...dto, items },
+          createdById,
+          cashRegisterNumber,
+          options,
+          cashLeft,
         );
+        invoices.push(invoice);
+        if (cashLeft !== undefined) {
+          cashLeft = round(
+            cashLeft - Math.min(invoice.totalAmount, Math.max(0, cashLeft)),
+          );
+        }
       } catch (error) {
         if (invoices.length === 0) throw error;
         throw this.partialSplitError(invoices, groups.length, error);
@@ -171,27 +195,52 @@ export class InvoicesService {
     return invoices;
   }
 
+  /** A mixed payment needs a cash part that leaves something to transfer. */
+  private assertMixedPayment(
+    dto: CreateInvoiceDto,
+    items: ResolvedItem[],
+  ): void {
+    if (dto.paymentMeansType !== 'DEBITO') {
+      throw new BadRequestException('El pago mixto solo puede ser de contado.');
+    }
+    const total = round(items.reduce((sum, item) => sum + item.total, 0));
+    if (dto.cashAmount === undefined || dto.cashAmount >= total) {
+      throw new BadRequestException(
+        'En el pago mixto indica cuánto se pagó en efectivo: debe ser mayor que cero y menor que el total de la venta.',
+      );
+    }
+  }
+
   /** createOne() under the invoice numbering lock — see withNumberingLock(). */
   private createOneLocked(
     dto: CreateInvoiceDto,
     createdById: string,
     cashRegisterNumber: number,
     options: { skipInventoryEffects?: boolean },
+    cashAvailable?: number,
   ): Promise<InvoiceResponseDto> {
     return withNumberingLock(this.invoicesRepository.manager, 'invoices', () =>
-      this.createOne(dto, createdById, cashRegisterNumber, options),
+      this.createOne(
+        dto,
+        createdById,
+        cashRegisterNumber,
+        options,
+        cashAvailable,
+      ),
     );
   }
 
   /**
    * One invoice to Dataico. `create()` calls it once per invoice — just once
-   * unless a "Consumidor final" sale has to be split.
+   * unless a "Consumidor final" sale has to be split. `cashAvailable` is
+   * the mixed payment's cash not yet used by an earlier invoice of the sale.
    */
   private async createOne(
     dto: CreateInvoiceDto,
     createdById: string,
     cashRegisterNumber: number,
     options: { skipInventoryEffects?: boolean },
+    cashAvailable?: number,
   ): Promise<InvoiceResponseDto> {
     const cashRegister =
       await this.cashRegisterService.assertOpenToday(cashRegisterNumber);
@@ -219,6 +268,17 @@ export class InvoicesService {
     // Only relevant when paying on credit — otherwise it's the same day.
     const paymentDate = dto.paymentDate ?? issueDate;
     const number = await this.resolveNextNumber(resolution.prefix);
+    const totalAmount = round(
+      items.reduce((sum, item) => sum + item.taxBase + item.taxAmount, 0),
+    );
+    // Dataico takes one payment_means: a mixed payment sends the larger part.
+    const mixedShare =
+      dto.paymentMeans === MIXED_PAYMENT
+        ? resolveMixedShare(
+            totalAmount,
+            Math.min(totalAmount, Math.max(0, cashAvailable ?? 0)),
+          )
+        : null;
 
     const requestPayload = {
       actions: {
@@ -233,7 +293,7 @@ export class InvoicesService {
         issue_date: toDataicoDate(issueDate),
         order_reference: '',
         number,
-        payment_means: dto.paymentMeans,
+        payment_means: mixedShare?.paymentMeans ?? dto.paymentMeans,
         payment_means_type: dto.paymentMeansType,
         payment_date: toDataicoDate(paymentDate),
         numbering: {
@@ -310,9 +370,8 @@ export class InvoicesService {
       customerEmail: dto.customerEmail,
       issueDate,
       paymentDate,
-      totalAmount: round(
-        items.reduce((sum, item) => sum + item.taxBase + item.taxAmount, 0),
-      ),
+      totalAmount,
+      cashAmount: mixedShare?.cashAmount ?? null,
       requestPayload,
       cashRegister: { id: cashRegister.id } as Invoice['cashRegister'],
       createdBy: { id: createdById } as Invoice['createdBy'],

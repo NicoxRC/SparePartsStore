@@ -439,18 +439,30 @@ export class CashRegisterService {
    * — see the comment on CashRegister.totalCash. Any payment_means outside
    * the three confirmed values (shouldn't happen — the invoice form only
    * offers these) is silently left out of the breakdown, though it's still
-   * part of `total_amount` itself. */
+   * part of `total_amount` itself. A mixed payment (`invoices.cash_amount`
+   * set) counts its cash part as cash and the rest as transfer. */
   private async computePaymentBreakdown(
     cashRegisterId: string,
   ): Promise<{ cash: number; card: number; transfer: number }> {
     const invoices = await this.invoicesRepository
       .createQueryBuilder('invoice')
-      .select(['invoice.id', 'invoice.totalAmount', 'invoice.requestPayload'])
+      .select([
+        'invoice.id',
+        'invoice.totalAmount',
+        'invoice.cashAmount',
+        'invoice.requestPayload',
+      ])
       .where('invoice.cash_register_id = :cashRegisterId', { cashRegisterId })
       .getMany();
 
     return invoices.reduce(
       (acc, invoice) => {
+        // Pago mixto: the split is stored locally, not in what Dataico got.
+        if (invoice.cashAmount !== null && invoice.cashAmount !== undefined) {
+          acc.cash += invoice.cashAmount;
+          acc.transfer += invoice.totalAmount - invoice.cashAmount;
+          return acc;
+        }
         const paymentMeans = (invoice.requestPayload as InvoiceRequestPayload)
           ?.invoice?.payment_means;
         if (paymentMeans === PAYMENT_MEANS.CASH) {
@@ -560,6 +572,7 @@ export class CashRegisterService {
         'invoice.prefix',
         'invoice.dataicoNumber',
         'invoice.totalAmount',
+        'invoice.cashAmount',
         'invoice.requestPayload',
       ])
       .where('invoice.cash_register_id = :cashRegisterId', {

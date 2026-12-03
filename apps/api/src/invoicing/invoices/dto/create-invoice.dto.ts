@@ -6,7 +6,9 @@ import {
   IsDateString,
   IsEmail,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
+  IsPositive,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -26,11 +28,22 @@ export class CreateInvoiceDto {
   @ApiProperty({
     example: 'CASH',
     description:
-      'Only BANK_TRANSFER is confirmed against a real Dataico standard-invoice example. CASH/CARD are a best-effort mapping (not yet confirmed against Dataico) — see docs/phases/PHASE_10_INVOICING_STANDARD.md.',
+      'Only BANK_TRANSFER is confirmed against a real Dataico standard-invoice example. CASH/CARD are a best-effort mapping (not yet confirmed against Dataico) — see docs/phases/PHASE_10_INVOICING_STANDARD.md. MIXED = pago mixto (cash + transfer, needs cashAmount); never sent as is — Dataico gets the larger of the two parts.',
   })
   @IsString()
   @IsNotEmpty()
   paymentMeans: string;
+
+  @ApiProperty({
+    example: 50000,
+    required: false,
+    description:
+      'Only with paymentMeans MIXED: the part paid in cash. Must be less than the sale total; the rest is the transfer.',
+  })
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  cashAmount?: number;
 
   @ApiProperty({
     example: 'DEBITO',
