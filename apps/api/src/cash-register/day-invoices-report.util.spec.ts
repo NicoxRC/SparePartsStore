@@ -62,10 +62,24 @@ describe('buildDayInvoicesReport', () => {
     ]);
 
     expect(report.invoices).toEqual([
-      { number: 'FEE7', total: 119000, paymentMeans: 'CASH' },
-      { number: 'FVE9', total: 5000, paymentMeans: 'CARD' },
+      { number: 'FEE7', total: 119000, paymentMeans: 'CASH', cashAmount: null },
+      { number: 'FVE9', total: 5000, paymentMeans: 'CARD', cashAmount: null },
     ]);
     expect(report.invoiceCount).toBe(2);
+  });
+
+  it('lists a mixed payment as MIXED and adds each part to its own bucket', () => {
+    const report = buildDayInvoicesReport('2026-09-21', [
+      invoice({ totalAmount: 100 }),
+      invoice({ means: 'BANK_TRANSFER', totalAmount: 1000, cashAmount: 300 }),
+    ]);
+
+    expect(report.invoices[1]).toEqual(
+      expect.objectContaining({ paymentMeans: 'MIXED', cashAmount: 300 }),
+    );
+    expect(report.cash).toEqual({ count: 2, amount: 400 });
+    expect(report.transfer).toEqual({ count: 1, amount: 700 });
+    expect(report.total).toBe(1100);
   });
 
   it('splits count and amount by payment means', () => {

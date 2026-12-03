@@ -57,6 +57,13 @@ export class InvoiceTicketDto {
   validatedAt: string | null;
   @ApiProperty({ enum: ['Contado', 'Crédito'] }) paymentForm: string;
   @ApiProperty() paymentMeans: string;
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    description:
+      'Pago mixto only: the part paid in cash; the rest of total was transfer. null otherwise.',
+  })
+  cashAmount: number | null;
   @ApiProperty() currency: string;
   @ApiProperty({ type: InvoiceTicketCustomerDto })
   customer: InvoiceTicketCustomerDto;

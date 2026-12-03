@@ -247,6 +247,25 @@ describe('CashRegisterService', () => {
       expect(saved.closedBy).toEqual({ id: 'user-1' });
     });
 
+    it('splits a mixed payment into its cash and transfer parts, whatever means Dataico got', async () => {
+      invoiceQueryBuilder.getMany.mockResolvedValue([
+        { ...invoiceWith(100000, 'CASH'), cashAmount: 70000 },
+        invoiceWith(50000, 'BANK_TRANSFER'),
+      ]);
+      cashRegisterRepository.findOne
+        .mockResolvedValueOnce({ ...openRegister })
+        .mockResolvedValueOnce({ ...openRegister, closedAt: new Date() });
+
+      await service.close('user-1', 1, 120000);
+
+      const saved = cashRegisterRepository.save.mock
+        .calls[0][0] as CashRegister;
+      expect(saved.totalCash).toBe(70000);
+      expect(saved.totalTransfer).toBe(80000);
+      // openingAmount (50000) + only the cash part (70000)
+      expect(saved.expectedCash).toBe(120000);
+    });
+
     it('nets cash movements into expectedCash — entradas add, salidas subtract', async () => {
       movementQueryBuilder.getRawOne.mockResolvedValue({ sum: '-20000' });
       cashRegisterRepository.findOne
@@ -711,7 +730,12 @@ describe('CashRegisterService', () => {
 
       expect(report.registerDate).toBe('2026-09-18');
       expect(report.invoices).toEqual([
-        { number: 'FEE5', total: 119000, paymentMeans: 'CASH' },
+        {
+          number: 'FEE5',
+          total: 119000,
+          paymentMeans: 'CASH',
+          cashAmount: null,
+        },
       ]);
       expect(invoiceQueryBuilder.where).toHaveBeenLastCalledWith(
         'invoice.cash_register_id = :cashRegisterId',

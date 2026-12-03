@@ -599,6 +599,7 @@ export class QuotationsService {
     const createInvoiceDto: CreateInvoiceDto = {
       paymentDate: dto.paymentDate,
       paymentMeans: dto.paymentMeans,
+      cashAmount: dto.cashAmount,
       paymentMeansType: dto.paymentMeansType,
       ...customer,
       items: quotation.items.map((item) =>

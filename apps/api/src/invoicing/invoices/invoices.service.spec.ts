@@ -622,6 +622,79 @@ describe('InvoicesService', () => {
       expect(dataicoClient.post).toHaveBeenCalledTimes(1);
     });
 
+    describe('pago mixto', () => {
+      // baseDto: 2 × 50.000 = 100.000.
+      const mixedDto: CreateInvoiceDto = {
+        ...baseDto,
+        paymentMeans: 'MIXED',
+        cashAmount: 70000,
+      };
+      const sentMeans = () =>
+        dataicoClient.post.mock.calls.map(
+          ([, body]) =>
+            (body as { invoice: { payment_means: string } }).invoice
+              .payment_means,
+        );
+
+      it('sends Dataico the larger part and keeps the cash part locally', async () => {
+        await service.create(mixedDto, 'user-1', 1);
+
+        expect(sentMeans()).toEqual(['CASH']);
+        expect(invoicesRepository.create.mock.calls[0][0].cashAmount).toBe(
+          70000,
+        );
+      });
+
+      it('sends transfer when the transfer is the larger part', async () => {
+        await service.create({ ...mixedDto, cashAmount: 30000 }, 'user-1', 1);
+
+        expect(sentMeans()).toEqual(['BANK_TRANSFER']);
+        expect(invoicesRepository.create.mock.calls[0][0].cashAmount).toBe(
+          30000,
+        );
+      });
+
+      it('stores no split for a payment that is not mixed', async () => {
+        await service.create(baseDto, 'user-1', 1);
+
+        expect(
+          invoicesRepository.create.mock.calls[0][0].cashAmount,
+        ).toBeNull();
+      });
+
+      it.each([
+        ['missing', undefined],
+        ['the whole total', 100000],
+        ['more than the total', 150000],
+      ])(
+        'rejects a cash part that is %s, without calling Dataico',
+        async (_label, cashAmount) => {
+          await expect(
+            service.create({ ...mixedDto, cashAmount }, 'user-1', 1),
+          ).rejects.toThrow(BadRequestException);
+          expect(dataicoClient.post).not.toHaveBeenCalled();
+        },
+      );
+
+      it('rejects a mixed payment on credit', async () => {
+        await expect(
+          service.create(
+            { ...mixedDto, paymentMeansType: 'CREDITO' },
+            'user-1',
+            1,
+          ),
+        ).rejects.toThrow(BadRequestException);
+        expect(dataicoClient.post).not.toHaveBeenCalled();
+      });
+
+      it('rejects a cash amount on a payment that is not mixed', async () => {
+        await expect(
+          service.create({ ...baseDto, cashAmount: 1000 }, 'user-1', 1),
+        ).rejects.toThrow(BadRequestException);
+        expect(dataicoClient.post).not.toHaveBeenCalled();
+      });
+    });
+
     describe('Consumidor final', () => {
       const finalConsumerDto: CreateInvoiceDto = {
         ...baseDto,
@@ -673,6 +746,37 @@ describe('InvoicesService', () => {
           1225, 1226, 1227,
         ]);
         expect(inventoryService.createMovement).toHaveBeenCalledTimes(3);
+      });
+
+      it('spreads a mixed payment over the split invoices, cash first', async () => {
+        let lastNumber = 1224;
+        numberQueryBuilder.getRawOne.mockImplementation(() =>
+          Promise.resolve({ max: String(lastNumber++) }),
+        );
+
+        // 200.000 + 200.000 + 100.000, 250.000 of it in cash.
+        await service.create(
+          {
+            ...finalConsumerDto,
+            paymentMeans: 'MIXED',
+            cashAmount: 250000,
+            items: [{ productId: 'prod-1', quantity: 10 }],
+          },
+          'user-1',
+          1,
+        );
+
+        const sentMeans = dataicoClient.post.mock.calls.map(
+          ([, body]) =>
+            (body as { invoice: { payment_means: string } }).invoice
+              .payment_means,
+        );
+        expect(sentMeans).toEqual(['CASH', 'BANK_TRANSFER', 'BANK_TRANSFER']);
+        expect(
+          invoicesRepository.create.mock.calls.map(
+            ([entity]) => entity.cashAmount,
+          ),
+        ).toEqual([null, 50000, null]);
       });
 
       it('checks stock for the whole sale before sending the first invoice', async () => {
