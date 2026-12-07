@@ -67,6 +67,7 @@ import {
 import type { CustomerInput, CustomerPartyType, CustomerResponse } from '../services/customers';
 import type { ProductResponse } from '../services/products';
 import type { ThirdPartyResponse } from '../services/thirdParties';
+import { toValidRegimen } from '../lib/regimen';
 
 const DEFAULT_TAX_RATE = 19;
 
@@ -395,7 +396,7 @@ export function InvoiceDraftForm({ draft, mode = 'sale', onInvoiced }: InvoiceDr
     setValue('customerPhone', customer.phone ?? '');
     setValue('customerPartyType', customer.partyType);
     setValue('customerTaxLevelCode', customer.taxLevelCode || 'COMUN');
-    setValue('customerRegimen', customer.regimen ?? '');
+    setValue('customerRegimen', toValidRegimen(customer.regimen));
     setValue('customerCompanyName', toUpperCase(customer.companyName ?? ''));
     setValue('customerFirstName', toUpperCase(customer.firstName ?? ''));
     setValue('customerFamilyName', toUpperCase(customer.familyName ?? ''));
@@ -566,7 +567,7 @@ export function InvoiceDraftForm({ draft, mode = 'sale', onInvoiced }: InvoiceDr
         firstName: values.customerFirstName || undefined,
         familyName: values.customerFamilyName || undefined,
         taxLevelCode: values.customerTaxLevelCode || undefined,
-        regimen: values.customerRegimen || undefined,
+        regimen: toValidRegimen(values.customerRegimen) || undefined,
         countryCode: values.customerCountryCode || undefined,
         department: values.customerDepartment || undefined,
         city: values.customerCity || undefined,
@@ -616,7 +617,7 @@ export function InvoiceDraftForm({ draft, mode = 'sale', onInvoiced }: InvoiceDr
       customerIdentificationDv: values.customerIdentificationDv || undefined,
       customerPartyType: values.customerPartyType,
       customerTaxLevelCode: values.customerTaxLevelCode,
-      customerRegimen: values.customerRegimen || undefined,
+      customerRegimen: toValidRegimen(values.customerRegimen) || undefined,
       customerCompanyName: values.customerCompanyName || undefined,
       customerFirstName: values.customerFirstName || undefined,
       customerFamilyName: values.customerFamilyName || undefined,
@@ -653,7 +654,7 @@ export function InvoiceDraftForm({ draft, mode = 'sale', onInvoiced }: InvoiceDr
       customerIdentification: values.customerIdentification,
       customerPartyType: values.customerPartyType,
       customerTaxLevelCode: values.customerTaxLevelCode,
-      customerRegimen: values.customerRegimen || undefined,
+      customerRegimen: toValidRegimen(values.customerRegimen) || undefined,
       customerCompanyName: values.customerCompanyName || undefined,
       customerFirstName: values.customerFirstName || undefined,
       customerFamilyName: values.customerFamilyName || undefined,

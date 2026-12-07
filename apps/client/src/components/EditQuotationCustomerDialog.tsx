@@ -19,6 +19,7 @@ import { lowerCaseField, toLowerCase, toUpperCase, upperCaseField } from '../lib
 import type { CustomerResponse } from '../services/customers';
 import type { QuotationResponse } from '../services/quotations';
 import type { ThirdPartyResponse } from '../services/thirdParties';
+import { toValidRegimen } from '../lib/regimen';
 
 interface EditQuotationCustomerDialogProps {
   quotation: QuotationResponse;
@@ -34,7 +35,7 @@ function formValuesFrom(quotation: QuotationResponse): QuotationCustomerFormValu
     customerPhone: quotation.customerPhone ?? '',
     customerPartyType: quotation.customerPartyType,
     customerTaxLevelCode: quotation.customerTaxLevelCode,
-    customerRegimen: quotation.customerRegimen ?? '',
+    customerRegimen: toValidRegimen(quotation.customerRegimen),
     customerCompanyName: quotation.customerCompanyName ?? '',
     customerFirstName: quotation.customerFirstName ?? '',
     customerFamilyName: quotation.customerFamilyName ?? '',
@@ -88,7 +89,7 @@ export function EditQuotationCustomerDialog({
     setValue('customerPhone', customer.phone ?? '');
     setValue('customerPartyType', customer.partyType);
     setValue('customerTaxLevelCode', customer.taxLevelCode || 'COMUN');
-    setValue('customerRegimen', customer.regimen ?? '');
+    setValue('customerRegimen', toValidRegimen(customer.regimen));
     setValue('customerCompanyName', toUpperCase(customer.companyName ?? ''));
     setValue('customerFirstName', toUpperCase(customer.firstName ?? ''));
     setValue('customerFamilyName', toUpperCase(customer.familyName ?? ''));

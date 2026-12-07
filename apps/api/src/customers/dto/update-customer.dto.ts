@@ -9,6 +9,10 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import {
+  ALLOWED_REGIMEN_VALUES,
+  INVALID_REGIMEN_MESSAGE,
+} from '../../common/constants/regimen.constant';
 
 export class UpdateCustomerDto {
   @ApiPropertyOptional({ example: 'NIT' })
@@ -72,9 +76,12 @@ export class UpdateCustomerDto {
   @IsString()
   taxLevelCode?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    enum: ALLOWED_REGIMEN_VALUES,
+    description: "Customer's régimen as Dataico takes it; '' for none.",
+  })
   @IsOptional()
-  @IsString()
+  @IsIn(ALLOWED_REGIMEN_VALUES, { message: INVALID_REGIMEN_MESSAGE })
   regimen?: string;
 
   @ApiPropertyOptional({ example: 'CO' })

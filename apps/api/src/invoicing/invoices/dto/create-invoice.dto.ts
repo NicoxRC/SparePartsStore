@@ -1,10 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
   IsDateString,
   IsEmail,
+  IsIn,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -12,6 +13,10 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
+import {
+  ALLOWED_REGIMEN_VALUES,
+  INVALID_REGIMEN_MESSAGE,
+} from '../../../common/constants/regimen.constant';
 import { CreateInvoiceItemDto } from './create-invoice-item.dto';
 
 export class CreateInvoiceDto {
@@ -74,9 +79,12 @@ export class CreateInvoiceDto {
   @IsNotEmpty()
   customerTaxLevelCode: string;
 
-  @ApiProperty({ required: false })
+  @ApiPropertyOptional({
+    enum: ALLOWED_REGIMEN_VALUES,
+    description: "Customer's régimen as Dataico takes it; '' for none.",
+  })
   @IsOptional()
-  @IsString()
+  @IsIn(ALLOWED_REGIMEN_VALUES, { message: INVALID_REGIMEN_MESSAGE })
   customerRegimen?: string;
 
   @ApiProperty({

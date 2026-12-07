@@ -19,6 +19,7 @@ import {
 } from '../lib/dane';
 import { getApiErrorMessage } from '../lib/errors';
 import { handleEnterAsTab } from '../lib/formNavigation';
+import { isValidRegimen, REGIMEN_OPTIONS } from '../lib/regimen';
 import {
   customerFormSchema,
   type CustomerFormInput,
@@ -28,15 +29,6 @@ import { lowerCaseField, toLowerCase, toUpperCase, upperCaseField } from '../lib
 import type { CustomerPartyType } from '../services/customers';
 
 type Tab = 'data' | 'history';
-
-/** The only régimen values Dataico accepts (mirrors the API's DATAICO_REGIMENS). */
-const REGIMEN_OPTIONS = [
-  { value: 'SIMPLE', label: 'Régimen simple' },
-  { value: 'ORDINARIO', label: 'Ordinario' },
-  { value: 'GRAN_CONTRIBUYENTE', label: 'Gran contribuyente' },
-  { value: 'AUTORRETENEDOR', label: 'Autorretenedor' },
-  { value: 'AGENTE_RETENCION_IVA', label: 'Agente de retención de IVA' },
-];
 
 const NEW_CUSTOMER_DEFAULTS: CustomerFormInput = {
   identificationType: 'CC',
@@ -118,7 +110,7 @@ export function CustomerFormPage() {
   // which Dataico rejects. Keep that value visible so it can be cleared.
   const savedRegimen = customerQuery.data?.regimen ?? '';
   const hasInvalidRegimen =
-    savedRegimen !== '' && !REGIMEN_OPTIONS.some((option) => option.value === savedRegimen);
+    savedRegimen !== '' && !isValidRegimen(savedRegimen);
   const department = useWatch({ control, name: 'department' });
   const citiesForDepartment = DANE_CITIES.filter(
     (city) => city.departmentCode === department,
