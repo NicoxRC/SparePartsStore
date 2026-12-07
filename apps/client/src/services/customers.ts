@@ -45,6 +45,7 @@ export interface CustomerInput {
   firstName?: string;
   familyName?: string;
   taxLevelCode?: string;
+  /** Sent as '' to clear it on edit. */
   regimen?: string;
   countryCode?: string;
   department?: string;

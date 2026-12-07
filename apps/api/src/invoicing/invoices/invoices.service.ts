@@ -42,6 +42,7 @@ import { InvoiceResponseDto } from './dto/invoice-response.dto';
 import { QueryInvoicesDto } from './dto/query-invoices.dto';
 import { ResendInvoiceDto } from './dto/resend-invoice.dto';
 import { Invoice } from './entities/invoice.entity';
+import { toDataicoRegimen } from './customer-regimen.util';
 import { MIXED_PAYMENT, resolveMixedShare } from './mixed-payment.util';
 
 /** Dataico's confirmed "Envío Factura" success response, minus `xml` (see Invoice entity). */
@@ -303,7 +304,7 @@ export class InvoicesService {
         },
         customer: {
           tax_level_code: dto.customerTaxLevelCode,
-          regimen: dto.customerRegimen ?? '',
+          regimen: toDataicoRegimen(dto.customerRegimen),
           party_type: dto.customerPartyType,
           party_identification_type: dto.customerIdentificationType,
           party_identification: dto.customerIdentification,

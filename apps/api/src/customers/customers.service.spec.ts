@@ -310,6 +310,17 @@ describe('CustomersService', () => {
       expect(cleared.workshop).toBeNull();
     });
 
+    it('clears a régimen back to null when sent empty', async () => {
+      repository.findOne.mockResolvedValue({
+        ...existingCustomer,
+        regimen: 'wilber vallejo',
+      });
+
+      const cleared = await service.update('cust-1', { regimen: '' }, 'user-2');
+
+      expect(cleared.regimen).toBeNull();
+    });
+
     it('rejects with ConflictException when changing identification collides with another customer', async () => {
       repository.findOne
         .mockResolvedValueOnce({ ...existingCustomer })

@@ -286,6 +286,32 @@ describe('InvoicesService', () => {
       expect(tax.tax_amount).toBe(79831.93);
     });
 
+    it('sends a free-text régimen left from the old customer form as empty, so Dataico does not reject it', async () => {
+      await service.create(
+        { ...baseDto, customerRegimen: 'wilber vallejo' },
+        'user-1',
+        1,
+      );
+
+      const body = dataicoClient.post.mock.calls[0][1] as {
+        invoice: { customer: { regimen: string } };
+      };
+      expect(body.invoice.customer.regimen).toBe('');
+    });
+
+    it('sends a valid régimen as is', async () => {
+      await service.create(
+        { ...baseDto, customerRegimen: 'SIMPLE' },
+        'user-1',
+        1,
+      );
+
+      const body = dataicoClient.post.mock.calls[0][1] as {
+        invoice: { customer: { regimen: string } };
+      };
+      expect(body.invoice.customer.regimen).toBe('SIMPLE');
+    });
+
     it('sends the invoice to Dataico with the confirmed field names and computed tax', async () => {
       await service.create(baseDto, 'user-1', 1);
 

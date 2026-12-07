@@ -56,7 +56,7 @@ export class CustomersService {
       firstName: dto.firstName ?? null,
       familyName: dto.familyName ?? null,
       taxLevelCode: dto.taxLevelCode ?? null,
-      regimen: dto.regimen ?? null,
+      regimen: dto.regimen || null,
       countryCode: dto.countryCode ?? undefined,
       department: dto.department ?? null,
       city: dto.city ?? null,
@@ -181,7 +181,7 @@ export class CustomersService {
     if (dto.taxLevelCode !== undefined) {
       customer.taxLevelCode = dto.taxLevelCode;
     }
-    if (dto.regimen !== undefined) customer.regimen = dto.regimen;
+    if (dto.regimen !== undefined) customer.regimen = dto.regimen || null;
     if (dto.countryCode !== undefined) customer.countryCode = dto.countryCode;
     if (dto.department !== undefined) customer.department = dto.department;
     if (dto.city !== undefined) customer.city = dto.city;
