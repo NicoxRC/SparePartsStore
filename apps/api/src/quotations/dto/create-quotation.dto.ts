@@ -4,11 +4,16 @@ import {
   ArrayMinSize,
   IsArray,
   IsEmail,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
+import {
+  ALLOWED_REGIMEN_VALUES,
+  INVALID_REGIMEN_MESSAGE,
+} from '../../common/constants/regimen.constant';
 import { CreateQuotationItemDto } from './create-quotation-item.dto';
 
 export class CreateQuotationDto {
@@ -37,9 +42,12 @@ export class CreateQuotationDto {
   @IsNotEmpty()
   customerTaxLevelCode: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    enum: ALLOWED_REGIMEN_VALUES,
+    description: "Customer's régimen as Dataico takes it; '' for none.",
+  })
   @IsOptional()
-  @IsString()
+  @IsIn(ALLOWED_REGIMEN_VALUES, { message: INVALID_REGIMEN_MESSAGE })
   customerRegimen?: string;
 
   @ApiPropertyOptional({ description: 'Required for PERSONA_JURIDICA.' })

@@ -1,4 +1,5 @@
-import { DATAICO_REGIMENS, toDataicoRegimen } from './customer-regimen.util';
+import { DATAICO_REGIMENS } from '../../common/constants/regimen.constant';
+import { toDataicoRegimen } from './customer-regimen.util';
 
 describe('toDataicoRegimen', () => {
   it.each(DATAICO_REGIMENS)('keeps the valid value %s', (regimen) => {

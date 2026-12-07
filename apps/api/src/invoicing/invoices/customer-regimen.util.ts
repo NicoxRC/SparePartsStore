@@ -1,14 +1,4 @@
-/**
- * The only values Dataico accepts in `invoice.customer.regimen`, taken from
- * its own validation error ("Tiene que ser uno de estos valores: ...").
- */
-export const DATAICO_REGIMENS = [
-  'AGENTE_RETENCION_IVA',
-  'AUTORRETENEDOR',
-  'GRAN_CONTRIBUYENTE',
-  'ORDINARIO',
-  'SIMPLE',
-] as const;
+import { DATAICO_REGIMENS } from '../../common/constants/regimen.constant';
 
 /**
  * The customer's régimen as Dataico takes it: one of DATAICO_REGIMENS, or ''
