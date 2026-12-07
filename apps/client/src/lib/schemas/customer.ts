@@ -6,6 +6,7 @@ export const customerFormSchema = z.object({
   identificationDv: z.string().optional().or(z.literal('')),
   partyType: z.string().min(1, 'Obligatorio.'),
   taxLevelCode: z.string().optional().or(z.literal('')),
+  regimen: z.string().optional().or(z.literal('')),
   companyName: z.string().optional().or(z.literal('')),
   firstName: z.string().optional().or(z.literal('')),
   familyName: z.string().optional().or(z.literal('')),

@@ -29,12 +29,22 @@ import type { CustomerPartyType } from '../services/customers';
 
 type Tab = 'data' | 'history';
 
+/** The only régimen values Dataico accepts (mirrors the API's DATAICO_REGIMENS). */
+const REGIMEN_OPTIONS = [
+  { value: 'SIMPLE', label: 'Régimen simple' },
+  { value: 'ORDINARIO', label: 'Ordinario' },
+  { value: 'GRAN_CONTRIBUYENTE', label: 'Gran contribuyente' },
+  { value: 'AUTORRETENEDOR', label: 'Autorretenedor' },
+  { value: 'AGENTE_RETENCION_IVA', label: 'Agente de retención de IVA' },
+];
+
 const NEW_CUSTOMER_DEFAULTS: CustomerFormInput = {
   identificationType: 'CC',
   identification: '',
   identificationDv: '',
   partyType: 'PERSONA_NATURAL',
   taxLevelCode: '',
+  regimen: '',
   companyName: '',
   firstName: '',
   familyName: '',
@@ -85,6 +95,7 @@ export function CustomerFormPage() {
           identificationDv: customerQuery.data.identificationDv ?? '',
           partyType: customerQuery.data.partyType,
           taxLevelCode: customerQuery.data.taxLevelCode ?? '',
+          regimen: customerQuery.data.regimen ?? '',
           companyName: customerQuery.data.companyName ?? '',
           firstName: customerQuery.data.firstName ?? '',
           familyName: customerQuery.data.familyName ?? '',
@@ -103,6 +114,11 @@ export function CustomerFormPage() {
   const identificationType = useWatch({ control, name: 'identificationType' });
   const identification = useWatch({ control, name: 'identification' });
   const partyType = useWatch({ control, name: 'partyType' });
+  // Back when régimen was free text, some customers got a name typed in it,
+  // which Dataico rejects. Keep that value visible so it can be cleared.
+  const savedRegimen = customerQuery.data?.regimen ?? '';
+  const hasInvalidRegimen =
+    savedRegimen !== '' && !REGIMEN_OPTIONS.some((option) => option.value === savedRegimen);
   const department = useWatch({ control, name: 'department' });
   const citiesForDepartment = DANE_CITIES.filter(
     (city) => city.departmentCode === department,
@@ -148,6 +164,8 @@ export function CustomerFormPage() {
       partyType: values.partyType as CustomerPartyType,
       identificationDv: values.identificationDv || undefined,
       taxLevelCode: values.taxLevelCode || undefined,
+      // Sent even when empty so a saved régimen can be cleared.
+      regimen: values.regimen ?? '',
       companyName: values.companyName || undefined,
       firstName: values.firstName || undefined,
       familyName: values.familyName || undefined,
@@ -280,6 +298,26 @@ export function CustomerFormPage() {
             <option value="">Sin especificar</option>
             <option value="COMUN">Responsable de IVA</option>
             <option value="SIMPLIFICADO">No responsable de IVA</option>
+          </SelectField>
+          <SelectField
+            label="Régimen (opcional)"
+            error={
+              errors.regimen?.message ??
+              (hasInvalidRegimen
+                ? 'Este régimen no es válido para facturar. Elija uno de la lista o «Sin especificar».'
+                : undefined)
+            }
+            {...register('regimen')}
+          >
+            <option value="">Sin especificar</option>
+            {REGIMEN_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+            {hasInvalidRegimen && (
+              <option value={savedRegimen}>{savedRegimen} (no válido)</option>
+            )}
           </SelectField>
 
           {partyType === 'PERSONA_JURIDICA' ? (
