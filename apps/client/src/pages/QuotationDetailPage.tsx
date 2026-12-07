@@ -61,6 +61,7 @@ import type {
   QuotationItemResponse,
   QuotationResponse,
 } from '../services/quotations';
+import { toValidRegimen } from '../lib/regimen';
 
 const DEFAULT_TAX_RATE = 19;
 
@@ -232,7 +233,7 @@ function QuotationDetailView({ quotation }: { quotation: QuotationResponse }) {
       customerIdentification: customer.identification,
       customerPartyType: customer.partyType,
       customerTaxLevelCode: customer.taxLevelCode || 'COMUN',
-      customerRegimen: customer.regimen ?? undefined,
+      customerRegimen: toValidRegimen(customer.regimen) || undefined,
       customerCompanyName: toUpperCase(customer.companyName ?? '') || undefined,
       customerFirstName: toUpperCase(customer.firstName ?? '') || undefined,
       customerFamilyName: toUpperCase(customer.familyName ?? '') || undefined,
